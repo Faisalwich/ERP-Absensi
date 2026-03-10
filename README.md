@@ -1,4 +1,4 @@
-<div align="center">
+<img width="2878" height="1631" alt="Screenshot 2026-03-10 102802" src="https://github.com/user-attachments/assets/7d98b667-1e92-40d7-b63c-b048ab3c604b" /><img width="2878" height="1631" alt="Screenshot 2026-03-10 102802" src="https://github.com/user-attachments/assets/7a91970a-239d-4752-9814-3906a843b1fe" /><div align="center">
 
 # 🏢 ERP Absensi
 
@@ -27,7 +27,8 @@ ERP Absensi adalah sistem manajemen kehadiran karyawan yang dibangun dengan Node
 
 | Dashboard | Absensi Karyawan | Slip Gaji |
 |-----------|-----------------|-----------|
-| ![dashboard](https://placehold.co/380x220/5B5FDE/white?text=Dashboard) | ![absensi](https://placehold.co/380x220/22C55E/white?text=Absensi) | ![slip](https://placehold.co/380x220/F59E0B/white?text=Slip+Gaji) |
+| ![dashboard]<img width="2878" height="1631" alt="Screenshot 2026-03-10 102802" src="https://github.com/user-attachments/assets/dca35d1d-a080-4953-9902-51d031d1f837" />
+rd] | ![absensi](https://placehold.co/380x220/22C55E/white?text=Absensi) | ![slip](https://placehold.co/380x220/F59E0B/white?text=Slip+Gaji) |
 
 ---
 
