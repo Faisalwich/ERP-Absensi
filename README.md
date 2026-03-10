@@ -18,17 +18,6 @@ ERP Absensi adalah sistem manajemen kehadiran karyawan yang dibangun dengan Node
 
 ---
 
-## 🖼️ Screenshot
-
-> *Tambahkan screenshot project kamu di sini setelah dijalankan*
->
-> Cara mudah: jalankan project → screenshot tiap halaman → drag & drop ke sini di GitHub
-
-| Dashboard | Absensi Karyawan | Slip Gaji |
-|-----------|-----------------|-----------|
-|<img width="2878" height="1631" alt="Screenshot 2026-03-10 102802" src="https://github.com/user-attachments/assets/dca35d1d-a080-4953-9902-51d031d1f837" />| <img width="2847" height="1614" alt="Screenshot 2026-03-10 102855" src="https://github.com/user-attachments/assets/dee50165-a789-48a2-a6cb-e7b455b6390d" />
- | <img width="1353" height="1626" alt="Screenshot 2026-03-10 102946" src="https://github.com/user-attachments/assets/a94a23fe-4124-4e77-83fa-22b03e636546" /> |
-
 ---
 
 ## 🚀 Fitur Utama
