@@ -78,7 +78,7 @@ Slip gaji menampilkan rincian lengkap sesuai regulasi Indonesia:
 
 **1. Clone repository ini**
 ```bash
-git clone https://github.com/USERNAME/erp-absensi.git
+git clone https://github.com/Faisalwich/erp-absensi.git
 cd erp-absensi
 ```
 
