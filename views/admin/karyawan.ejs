@@ -1,0 +1,186 @@
+<%- include('../partials/header', { title: title, user: user }) %>
+
+<div class="container-fluid">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0"><i class="bi bi-people"></i> Kelola Karyawan</h4>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalTambah">
+      <i class="bi bi-person-plus"></i> Tambah Karyawan
+    </button>
+  </div>
+
+  <% if (success) { %>
+    <div class="alert alert-success alert-dismissible fade show">
+      <i class="bi bi-check-circle-fill"></i> <%= success %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  <% } %>
+  <% if (error) { %>
+    <div class="alert alert-danger alert-dismissible fade show">
+      <i class="bi bi-exclamation-triangle-fill"></i> <%= error %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  <% } %>
+
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>#</th><th>NIK</th><th>Nama</th><th>Divisi</th><th>Posisi</th>
+              <th>Gaji Pokok</th><th>Status Pajak</th><th>Status</th><th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (daftarKaryawan.length === 0) { %>
+              <tr><td colspan="9" class="text-center text-muted py-4">
+                <i class="bi bi-inbox fs-3"></i><p class="mt-1 mb-0">Belum ada karyawan.</p>
+              </td></tr>
+            <% } %>
+            <% daftarKaryawan.forEach(function(k, i) { %>
+              <tr class="<%= k.aktif ? '' : 'table-secondary text-muted' %>">
+                <td><%= i+1 %></td>
+                <td><code class="text-primary"><%= k.nik %></code></td>
+                <td class="fw-semibold"><%= k.nama %></td>
+                <td>
+                  <% if (k.nama_divisi) { %>
+                    <span class="badge bg-info text-dark"><%= k.nama_divisi %></span>
+                  <% } else { %>
+                    <span class="text-muted small">-</span>
+                  <% } %>
+                </td>
+                <td><%= k.posisi %></td>
+                <td>Rp <%= Number(k.gaji_pokok).toLocaleString('id-ID') %></td>
+                <td><span class="badge bg-secondary"><%= k.status_pajak || 'TK/0' %></span></td>
+                <td>
+                  <span class="badge bg-<%= k.aktif ? 'success' : 'secondary' %>">
+                    <%= k.aktif ? 'Aktif' : 'Nonaktif' %>
+                  </span>
+                </td>
+                <td>
+                  <a href="/admin/karyawan/edit/<%= k.id %>" class="btn btn-sm btn-outline-warning" title="Edit">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <% if (k.aktif) { %>
+                    <form action="/admin/karyawan/hapus/<%= k.id %>" method="post" class="d-inline"
+                      onsubmit="return confirm('Nonaktifkan <%= k.nama %>?')">
+                      <button class="btn btn-sm btn-outline-danger" title="Nonaktifkan">
+                        <i class="bi bi-person-dash"></i>
+                      </button>
+                    </form>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Tambah Karyawan -->
+<div class="modal fade" id="modalTambah" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title"><i class="bi bi-person-plus"></i> Tambah Karyawan Baru</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form action="/admin/karyawan/tambah" method="post">
+        <div class="modal-body">
+          <div class="row g-3">
+
+            <!-- Preview NIK otomatis -->
+            <div class="col-12">
+              <div class="alert alert-info d-flex align-items-center gap-2 mb-0">
+                <i class="bi bi-magic fs-5"></i>
+                <div>
+                  NIK akan di-generate otomatis: &nbsp;
+                  <code class="fs-5 fw-bold" id="previewNIK">— pilih divisi dulu —</code>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Divisi <span class="text-danger">*</span></label>
+              <select class="form-select" name="divisi_id" id="selectDivisi" required>
+                <option value="">-- Pilih Divisi --</option>
+                <% daftarDivisi.forEach(function(d) { %>
+                  <option value="<%= d.id %>" data-prefix="<%= d.prefix_nik %>"><%= d.nama %> (<%= d.prefix_nik %>)</option>
+                <% }) %>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Posisi/Jabatan <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" name="posisi" placeholder="Contoh: Staff IT" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Nama Lengkap <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" name="nama" placeholder="Nama lengkap" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Password Awal <span class="text-danger">*</span></label>
+              <input type="password" class="form-control" name="password" placeholder="Password untuk login" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Gaji Pokok (Rp)</label>
+              <input type="number" class="form-control" name="gaji_pokok" placeholder="0" min="0">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Uang Makan/Hari (Rp)</label>
+              <input type="number" class="form-control" name="uang_makan" placeholder="0" min="0">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">
+                Status PTKP (Pajak)
+                <i class="bi bi-info-circle text-muted" title="TK=Tidak Kawin, K=Kawin, angka=jumlah tanggungan"></i>
+              </label>
+              <select class="form-select" name="status_pajak">
+                <option value="TK/0">TK/0 — Tidak kawin, tanpa tanggungan</option>
+                <option value="TK/1">TK/1 — Tidak kawin, 1 tanggungan</option>
+                <option value="TK/2">TK/2 — Tidak kawin, 2 tanggungan</option>
+                <option value="TK/3">TK/3 — Tidak kawin, 3 tanggungan</option>
+                <option value="K/0">K/0 — Kawin, tanpa tanggungan</option>
+                <option value="K/1">K/1 — Kawin, 1 tanggungan</option>
+                <option value="K/2">K/2 — Kawin, 2 tanggungan</option>
+                <option value="K/3">K/3 — Kawin, 3 tanggungan</option>
+              </select>
+              <div class="form-text">Berpengaruh pada perhitungan PPh 21.</div>
+            </div>
+
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+// Preview NIK otomatis saat user memilih divisi
+document.getElementById('selectDivisi').addEventListener('change', function() {
+  var divisiId = this.value;
+  var preview  = document.getElementById('previewNIK');
+  if (!divisiId) {
+    preview.textContent = '— pilih divisi dulu —';
+    return;
+  }
+  // Panggil API ke server untuk dapat preview NIK berikutnya
+  fetch('/admin/karyawan/preview-nik/' + divisiId)
+    .then(function(r) { return r.json(); })
+    .then(function(data) { preview.textContent = data.nik || '—'; })
+    .catch(function() { preview.textContent = 'Error'; });
+});
+</script>
+
+<%- include('../partials/footer') %>

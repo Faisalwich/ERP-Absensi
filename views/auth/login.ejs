@@ -1,0 +1,70 @@
+<%- include('../partials/header', { title: 'Login', user: null }) %>
+
+<div class="d-flex align-items-center justify-content-center" style="min-height:100vh; padding:24px;">
+  <div style="width:100%; max-width:420px;">
+
+    <!-- Logo -->
+    <div class="text-center mb-4 animate-fade-up">
+      <div class="d-inline-flex align-items-center justify-content-center rounded-3 mb-3"
+        style="width:60px;height:60px;background:linear-gradient(135deg,#5B5FDE,#7C3AED);box-shadow:0 8px 24px rgba(91,95,222,0.35);">
+        <i class="bi bi-building-check text-white fs-3"></i>
+      </div>
+      <h4 class="fw-700 mb-1" style="font-weight:700;">ERP Absensi</h4>
+      <p class="text-muted small">Sistem Manajemen Kehadiran Karyawan</p>
+    </div>
+
+    <!-- Card Login -->
+    <div class="card animate-fade-up" style="animation-delay:0.1s; border-radius:16px; box-shadow:0 8px 32px rgba(0,0,0,0.1);">
+      <div class="card-body p-4">
+        <h5 class="fw-600 mb-1" style="font-weight:600;">Selamat datang!</h5>
+        <p class="text-muted small mb-4">Masuk ke akun Anda untuk melanjutkan.</p>
+
+        <% if (error) { %>
+          <div class="alert alert-danger d-flex align-items-center gap-2 mb-3" style="font-size:13px;">
+            <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+            <span><%= error %></span>
+          </div>
+        <% } %>
+
+        <form action="/login" method="post">
+          <div class="mb-3">
+            <label class="form-label">NIK (Nomor Induk Karyawan)</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-end-0" style="border-radius:8px 0 0 8px; border:1.5px solid #E5E7EB;">
+                <i class="bi bi-person-badge text-muted"></i>
+              </span>
+              <input type="text" class="form-control border-start-0" name="nik"
+                placeholder="Contoh: ADMIN001" required autocomplete="username"
+                style="border-radius:0 8px 8px 0; border:1.5px solid #E5E7EB; border-left:none;">
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label">Password</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-end-0" style="border-radius:8px 0 0 8px; border:1.5px solid #E5E7EB;">
+                <i class="bi bi-lock text-muted"></i>
+              </span>
+              <input type="password" class="form-control border-start-0" name="password"
+                placeholder="Masukkan password" required autocomplete="current-password"
+                style="border-radius:0 8px 8px 0; border:1.5px solid #E5E7EB; border-left:none;">
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 py-2" style="font-weight:600;">
+            <i class="bi bi-box-arrow-in-right me-1"></i> Masuk
+          </button>
+        </form>
+      </div>
+      <div class="card-footer text-center text-muted" style="font-size:12px;">
+        Lupa password? Hubungi Administrator.
+      </div>
+    </div>
+
+    <p class="text-center text-muted mt-3" style="font-size:11px;">
+      &copy; <%= new Date().getFullYear() %> ERP Absensi
+    </p>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

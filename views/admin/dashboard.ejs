@@ -1,0 +1,312 @@
+<%- include('../partials/header', { title: 'Dashboard', user: user }) %>
+
+<!-- Kartu Statistik -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3 col-sm-6">
+    <div class="card stat-card blue">
+      <div class="card-body">
+        <div class="stat-label"><i class="bi bi-people me-1"></i> Total Karyawan</div>
+        <div class="stat-value"><%= totalKaryawan %></div>
+        <div class="stat-sub">Aktif terdaftar</div>
+      </div>
+      <i class="bi bi-people stat-card-icon"></i>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="card stat-card green">
+      <div class="card-body">
+        <div class="stat-label"><i class="bi bi-person-check me-1"></i> Hadir Hari Ini</div>
+        <div class="stat-value"><%= totalHadir %></div>
+        <div class="stat-sub">dari <%= totalKaryawan %> karyawan</div>
+      </div>
+      <i class="bi bi-person-check stat-card-icon"></i>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="card stat-card yellow">
+      <div class="card-body">
+        <div class="stat-label"><i class="bi bi-clock-history me-1"></i> Terlambat</div>
+        <div class="stat-value"><%= totalTerlambat %></div>
+        <div class="stat-sub">hari ini</div>
+      </div>
+      <i class="bi bi-clock-history stat-card-icon"></i>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="card stat-card red">
+      <div class="card-body">
+        <div class="stat-label"><i class="bi bi-person-x me-1"></i> Belum Absen</div>
+        <div class="stat-value"><%= totalAlpa %></div>
+        <div class="stat-sub">hari ini</div>
+      </div>
+      <i class="bi bi-person-x stat-card-icon"></i>
+    </div>
+  </div>
+</div>
+
+<!-- Grafik -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="card h-100">
+      <div class="card-header">
+        <i class="bi bi-bar-chart-line" style="color:#5B5FDE;"></i>
+        Tren Kehadiran 7 Hari Terakhir
+      </div>
+      <div class="card-body">
+        <canvas id="grafikKehadiran" height="110"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header">
+        <i class="bi bi-pie-chart" style="color:#EC4899;"></i>
+        Proporsi Hari Ini
+      </div>
+      <div class="card-body d-flex flex-column align-items-center justify-content-center">
+        <% var hadirTepat = totalHadir - totalTerlambat %>
+        <% if (totalHadir + totalAlpa === 0) { %>
+          <div class="empty-state">
+            <i class="bi bi-inbox empty-state-icon"></i>
+            <div class="empty-state-title">Belum ada data</div>
+            <div class="empty-state-desc">Belum ada aktivitas absensi hari ini.</div>
+          </div>
+        <% } else { %>
+          <canvas id="grafikPie" style="max-height:180px;"></canvas>
+          <div class="mt-3 d-flex gap-3 flex-wrap justify-content-center" style="font-size:12px;">
+            <span><span style="color:#22C55E;">●</span> Tepat: <%= hadirTepat %></span>
+            <span><span style="color:#F59E0B;">●</span> Terlambat: <%= totalTerlambat %></span>
+            <span><span style="color:#EF4444;">●</span> Absen: <%= totalAlpa %></span>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Ringkasan + Top Rajin + Belum Clock-Out -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-header" style="color:#5B5FDE;">
+        <i class="bi bi-calendar3"></i> Ringkasan Bulan Ini
+        <span class="ms-auto badge" style="background:#EEF2FF;color:#5B5FDE;font-weight:500;font-size:11px;"><%= bulanIni %></span>
+      </div>
+      <div class="card-body">
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted small">Hari Kerja Tercatat</span>
+          <span class="fw-600" style="font-weight:600;"><%= totalHariKerja %> hari</span>
+        </div>
+        <div class="d-flex justify-content-between mb-3">
+          <span class="text-muted small">Rata-rata Kehadiran</span>
+          <span class="fw-600" style="font-weight:600;color:<%= rataKehadiran>=80?'#22C55E':rataKehadiran>=60?'#F59E0B':'#EF4444' %>">
+            <%= rataKehadiran %>%
+          </span>
+        </div>
+        <div class="progress mb-2" style="height:8px;">
+          <div class="progress-bar" style="width:<%= rataKehadiran %>%;background:<%= rataKehadiran>=80?'#22C55E':rataKehadiran>=60?'#F59E0B':'#EF4444' %>;"></div>
+        </div>
+        <div class="small" style="color:<%= rataKehadiran>=80?'#166534':rataKehadiran>=60?'#92400E':'#991B1B' %>">
+          <% if (rataKehadiran>=80) { %><i class="bi bi-emoji-smile"></i> Kehadiran sangat baik!
+          <% } else if (rataKehadiran>=60) { %><i class="bi bi-emoji-neutral"></i> Bisa ditingkatkan.
+          <% } else { %><i class="bi bi-emoji-frown"></i> Perlu perhatian.
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-header" style="color:#F59E0B;">
+        <i class="bi bi-trophy"></i> Top Karyawan Bulan Ini
+      </div>
+      <div class="card-body p-0">
+        <% var medali = ['🥇','🥈','🥉'] %>
+        <% if (topRajin.length === 0) { %>
+          <div class="empty-state" style="padding:32px 20px;">
+            <i class="bi bi-trophy empty-state-icon"></i>
+            <div class="empty-state-title">Belum ada data</div>
+            <div class="empty-state-desc">Data akan muncul setelah ada absensi bulan ini.</div>
+          </div>
+        <% } else { %>
+          <% topRajin.forEach(function(k, i) { %>
+            <div class="d-flex align-items-center gap-3 px-4 py-3 border-bottom">
+              <span style="font-size:22px;"><%= medali[i] %></span>
+              <div class="flex-grow-1">
+                <div style="font-weight:600;font-size:13px;"><%= k.nama %></div>
+                <div class="text-muted" style="font-size:11px;"><%= k.posisi %></div>
+              </div>
+              <div class="text-end">
+                <div style="font-weight:600;color:#22C55E;font-size:12px;"><%= k.total_hadir_tepat %>× tepat</div>
+                <div class="text-muted" style="font-size:11px;"><%= k.total_hadir %> hari hadir</div>
+              </div>
+            </div>
+          <% }) %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-header" style="color:#06B6D4;">
+        <i class="bi bi-door-open"></i> Masih di Kantor
+        <span class="ms-auto badge" style="background:#ECFEFF;color:#0E7490;"><%= belumClockOut.length %></span>
+      </div>
+      <div class="card-body p-0" style="max-height:200px;overflow-y:auto;">
+        <% if (belumClockOut.length === 0) { %>
+          <div class="empty-state" style="padding:28px 16px;">
+            <i class="bi bi-moon-stars empty-state-icon"></i>
+            <div class="empty-state-title">Semua sudah Clock-Out</div>
+          </div>
+        <% } else { %>
+          <% belumClockOut.forEach(function(k) { %>
+            <div class="d-flex justify-content-between align-items-center px-4 py-2 border-bottom">
+              <div>
+                <div style="font-weight:600;font-size:13px;"><%= k.nama %></div>
+                <div class="text-muted" style="font-size:11px;"><%= k.posisi %></div>
+              </div>
+              <span class="badge" style="background:#ECFEFF;color:#0E7490;font-size:11px;">Masuk <%= k.jam_masuk %></span>
+            </div>
+          <% }) %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Aktivitas Terbaru + Belum Absen -->
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header">
+        <i class="bi bi-activity" style="color:#5B5FDE;"></i>
+        Aktivitas Terbaru
+        <div class="ms-auto d-flex align-items-center gap-2">
+          <span class="badge-live">Live</span>
+          <a href="/admin/absensi" class="btn btn-sm btn-outline-primary" style="font-size:12px;">Lihat Semua</a>
+        </div>
+      </div>
+      <% if (aktivitasTerbaru.length === 0) { %>
+        <div class="empty-state">
+          <i class="bi bi-inbox empty-state-icon"></i>
+          <div class="empty-state-title">Belum ada aktivitas</div>
+          <div class="empty-state-desc">Aktivitas absensi hari ini akan muncul di sini secara real-time.</div>
+        </div>
+      <% } else { %>
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead><tr><th>Nama</th><th>Masuk</th><th>Keluar</th><th>Status</th></tr></thead>
+            <tbody>
+              <% var warna = {hadir:'#22C55E',terlambat:'#F59E0B',izin:'#06B6D4',sakit:'#8B5CF6',alpa:'#EF4444'} %>
+              <% var warnaBg = {hadir:'#F0FDF4',terlambat:'#FFFBEB',izin:'#ECFEFF',sakit:'#F5F3FF',alpa:'#FEF2F2'} %>
+              <% aktivitasTerbaru.forEach(function(a) { %>
+                <tr>
+                  <td>
+                    <div style="font-weight:600;"><%= a.nama %></div>
+                    <div class="text-muted" style="font-size:11px;"><%= a.posisi %></div>
+                  </td>
+                  <td><%= a.jam_masuk || '-' %></td>
+                  <td><%= a.jam_keluar || '-' %></td>
+                  <td>
+                    <span class="badge" style="background:<%= warnaBg[a.status]||'#F3F4F6' %>;color:<%= warna[a.status]||'#6B7280' %>;">
+                      <%= a.status %>
+                    </span>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+      <div class="card-footer">
+        <i class="bi bi-arrow-repeat"></i> Auto-refresh 30 detik &nbsp;|&nbsp;
+        Terakhir: <span id="lastRefresh">baru saja</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header" style="color:#F59E0B;">
+        <i class="bi bi-bell-fill"></i> Belum Absen Hari Ini
+        <span class="ms-auto badge" style="background:#FFFBEB;color:#92400E;"><%= belumAbsen.length %></span>
+      </div>
+      <div class="card-body p-0" style="max-height:340px;overflow-y:auto;">
+        <% if (belumAbsen.length === 0) { %>
+          <div class="empty-state" style="padding:36px 20px;">
+            <i class="bi bi-check-circle empty-state-icon" style="color:#22C55E;opacity:0.6;"></i>
+            <div class="empty-state-title">Semua sudah absen! 🎉</div>
+            <div class="empty-state-desc">Seluruh karyawan telah melakukan absensi hari ini.</div>
+          </div>
+        <% } else { %>
+          <% belumAbsen.forEach(function(k) { %>
+            <div class="d-flex align-items-center gap-3 px-4 py-2 border-bottom">
+              <div class="d-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
+                style="width:34px;height:34px;background:#FFFBEB;font-size:14px;">
+                ⚠️
+              </div>
+              <div>
+                <div style="font-weight:600;font-size:13px;"><%= k.nama %></div>
+                <div class="text-muted" style="font-size:11px;"><%= k.posisi %> &middot; <%= k.nik %></div>
+              </div>
+            </div>
+          <% }) %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<script>
+var dataGrafik = <%- grafik7Hari %>;
+
+// Grafik Bar
+var ctxBar = document.getElementById('grafikKehadiran');
+if (ctxBar) {
+  new Chart(ctxBar, {
+    type: 'bar',
+    data: {
+      labels: dataGrafik.map(function(d){ return d.label; }),
+      datasets: [
+        { label:'Hadir', data: dataGrafik.map(function(d){ return d.hadir; }),
+          backgroundColor:'rgba(91,95,222,0.8)', borderRadius:6 },
+        { label:'Terlambat', data: dataGrafik.map(function(d){ return d.terlambat; }),
+          backgroundColor:'rgba(245,158,11,0.8)', borderRadius:6 },
+        { label:'Belum Absen', data: dataGrafik.map(function(d){ return d.alpa; }),
+          backgroundColor:'rgba(239,68,68,0.7)', borderRadius:6 }
+      ]
+    },
+    options: {
+      responsive:true, plugins:{legend:{position:'top',labels:{font:{family:'Inter',size:12}}}},
+      scales:{ y:{ beginAtZero:true, ticks:{stepSize:1,font:{family:'Inter'}} }, x:{ ticks:{font:{family:'Inter',size:11}} } }
+    }
+  });
+}
+
+// Grafik Pie
+var ctxPie = document.getElementById('grafikPie');
+if (ctxPie) {
+  new Chart(ctxPie, {
+    type: 'doughnut',
+    data: {
+      labels: ['Tepat Waktu','Terlambat','Belum Absen'],
+      datasets: [{ data: [<%= hadirTepat %>,<%= totalTerlambat %>,<%= totalAlpa %>],
+        backgroundColor:['#22C55E','#F59E0B','#EF4444'], borderWidth:0 }]
+    },
+    options: { responsive:true, plugins:{legend:{display:false}}, cutout:'70%' }
+  });
+}
+
+// Auto-refresh 30 detik
+var countdown = 30;
+setInterval(function() {
+  countdown--;
+  if (countdown <= 0) window.location.reload();
+}, 1000);
+document.getElementById('lastRefresh').textContent = new Date().toLocaleTimeString('id-ID');
+</script>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,86 @@
+<%- include('../partials/header', { title: title, user: user }) %>
+
+<div class="container" style="max-width:640px;">
+  <div class="d-flex align-items-center mb-4 gap-3">
+    <a href="/admin/karyawan" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Kembali</a>
+    <h4 class="mb-0"><i class="bi bi-pencil-square"></i> Edit Karyawan</h4>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body p-4">
+      <form action="/admin/karyawan/edit/<%= karyawan.id %>" method="post">
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">NIK</label>
+          <input type="text" class="form-control bg-light fw-bold text-primary" value="<%= karyawan.nik %>" disabled>
+          <div class="form-text">NIK tidak dapat diubah.</div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Nama Lengkap <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="nama" value="<%= karyawan.nama %>" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Posisi/Jabatan <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="posisi" value="<%= karyawan.posisi %>" required>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Divisi</label>
+          <select class="form-select" name="divisi_id">
+            <option value="">-- Tidak ada divisi --</option>
+            <% daftarDivisi.forEach(function(d) { %>
+              <option value="<%= d.id %>" <%= karyawan.divisi_id == d.id ? 'selected' : '' %>>
+                <%= d.nama %> (<%= d.prefix_nik %>)
+              </option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Gaji Pokok (Rp)</label>
+            <input type="number" class="form-control" name="gaji_pokok" value="<%= karyawan.gaji_pokok %>" min="0">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Uang Makan/Hari (Rp)</label>
+            <input type="number" class="form-control" name="uang_makan" value="<%= karyawan.uang_makan %>" min="0">
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Status PTKP (Pajak)</label>
+          <select class="form-select" name="status_pajak">
+            <% statusPajakList.forEach(function(s) { %>
+              <option value="<%= s %>" <%= karyawan.status_pajak === s ? 'selected' : '' %>><%= s %></option>
+            <% }) %>
+          </select>
+          <div class="form-text">TK=Tidak Kawin, K=Kawin. Angka = jumlah tanggungan.</div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Password Baru</label>
+          <input type="password" class="form-control" name="password_baru" placeholder="Kosongkan jika tidak ingin mengubah">
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label fw-semibold">Status Karyawan</label>
+          <select class="form-select" name="aktif">
+            <option value="1" <%= karyawan.aktif ? 'selected' : '' %>>Aktif</option>
+            <option value="0" <%= !karyawan.aktif ? 'selected' : '' %>>Nonaktif (Resign)</option>
+          </select>
+        </div>
+
+        <div class="d-grid">
+          <button type="submit" class="btn btn-primary btn-lg">
+            <i class="bi bi-save"></i> Simpan Perubahan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

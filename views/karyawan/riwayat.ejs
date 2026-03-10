@@ -1,0 +1,124 @@
+<%- include('../partials/header', { title: title, user: user }) %>
+
+<div class="container-fluid">
+  <h4 class="mb-4"><i class="bi bi-clock-history"></i> Riwayat Absensi Saya</h4>
+
+  <!-- Filter Bulan -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <form action="/karyawan/riwayat" method="get" class="row g-2 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">Pilih Bulan</label>
+          <input type="month" class="form-control" name="bulan" value="<%= bulan %>">
+        </div>
+        <div class="col-auto">
+          <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Tampilkan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ringkasan -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-2">
+      <div class="card text-center border-success">
+        <div class="card-body py-2">
+          <div class="fs-4 fw-bold text-success"><%= ringkasan.hadir %></div>
+          <div class="small text-muted">Hadir</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="card text-center border-warning">
+        <div class="card-body py-2">
+          <div class="fs-4 fw-bold text-warning"><%= ringkasan.terlambat %></div>
+          <div class="small text-muted">Terlambat</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="card text-center border-info">
+        <div class="card-body py-2">
+          <div class="fs-4 fw-bold text-info"><%= ringkasan.izin %></div>
+          <div class="small text-muted">Izin</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="card text-center border-secondary">
+        <div class="card-body py-2">
+          <div class="fs-4 fw-bold text-secondary"><%= ringkasan.sakit %></div>
+          <div class="small text-muted">Sakit</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="card text-center border-danger">
+        <div class="card-body py-2">
+          <div class="fs-4 fw-bold text-danger"><%= ringkasan.alpa %></div>
+          <div class="small text-muted">Alpa</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabel Riwayat -->
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Tanggal</th>
+              <th>Jam Masuk</th>
+              <th>Jam Keluar</th>
+              <th>Durasi Kerja</th>
+              <th>Status</th>
+              <th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (riwayat.length === 0) { %>
+              <tr>
+                <td colspan="6" class="text-center text-muted py-4">
+                  <i class="bi bi-inbox fs-3"></i>
+                  <p class="mt-1 mb-0">Tidak ada data absensi di bulan ini.</p>
+                </td>
+              </tr>
+            <% } %>
+            <% const warna = {hadir:'success', terlambat:'warning', izin:'info', sakit:'secondary', alpa:'danger'} %>
+            <% riwayat.forEach(function(a) { %>
+              <tr>
+                <td class="fw-semibold"><%= a.tanggal %></td>
+                <td><%= a.jam_masuk || '-' %></td>
+                <td><%= a.jam_keluar ? a.jam_keluar : (a.jam_masuk ? 'Belum Clock-Out' : '-') %></td>
+                <td>
+                  <% if (a.jam_masuk && a.jam_keluar) {
+                    var masuk  = new Date('1970-01-01T' + a.jam_masuk);
+                    var keluar = new Date('1970-01-01T' + a.jam_keluar);
+                    var durasi = Math.floor((keluar - masuk) / 60000);
+                    var jam    = Math.floor(durasi / 60);
+                    var menit  = durasi % 60;
+                  %>
+                    <%= jam %>j <%= menit %>m
+                  <% } else { %>
+                    -
+                  <% } %>
+                </td>
+                <td><span class="badge bg-<%= warna[a.status] || 'secondary' %>"><%= a.status %></span></td>
+                <td class="text-muted small">
+                  <%= a.keterangan || '-' %>
+                  <% if (a.dikoreksi_admin) { %>
+                    <span class="badge bg-warning text-dark ms-1">Dikoreksi Admin</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Slip Gaji - <%= karyawan.nama %></title>
+  <style>
+    *  { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family: Arial, sans-serif; font-size: 12px; color: #111; background: #f5f5f5; }
+    .wrapper { max-width: 720px; margin: 20px auto; background: #fff; padding: 32px; box-shadow: 0 2px 12px rgba(0,0,0,0.1); }
+    .btn-print { display:block; margin: 0 auto 20px; padding:10px 32px; background:#0d6efd; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:14px; font-weight:bold; }
+
+    /* Header slip */
+    .header { border-bottom: 3px solid #0d6efd; padding-bottom: 12px; margin-bottom: 16px; }
+    .header h2 { font-size: 20px; color: #0d6efd; }
+    .header p  { color: #555; font-size: 11px; }
+
+    /* Info karyawan */
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; margin-bottom: 20px; font-size: 12px; }
+    .info-grid .label { color: #777; }
+    .info-grid .value { font-weight: bold; }
+
+    /* Tabel komponen gaji */
+    table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 12px; }
+    thead th { background: #0d6efd; color: #fff; padding: 8px 10px; text-align: left; }
+    tbody td { padding: 7px 10px; border-bottom: 1px solid #eee; }
+    tbody tr:nth-child(even) { background: #f9f9f9; }
+    .text-right { text-align: right; }
+    .subtotal td { background: #e8f0fe; font-weight: bold; }
+    .grand-total td { background: #0d6efd; color: #fff; font-weight: bold; font-size: 14px; padding: 10px; }
+
+    /* Catatan potongan */
+    .section-title { font-weight: bold; color: #0d6efd; font-size: 13px; border-left: 3px solid #0d6efd; padding-left: 8px; margin: 16px 0 8px; }
+
+    /* Catatan tarif */
+    .tarif-note { font-size: 10px; color: #888; border-top: 1px dashed #ccc; padding-top: 10px; margin-top: 10px; }
+
+    /* Footer slip */
+    .slip-footer { margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .ttd-box { border: 1px solid #ccc; border-radius: 4px; padding: 12px; text-align: center; }
+    .ttd-box .ttd-space { height: 60px; }
+    .ttd-box .ttd-label { font-size: 11px; color: #555; border-top: 1px solid #ccc; padding-top: 6px; }
+
+    @media print {
+      .btn-print { display: none; }
+      body { background: #fff; }
+      .wrapper { box-shadow: none; margin: 0; padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<button class="btn-print" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+
+<div class="wrapper">
+
+  <!-- Header -->
+  <div class="header">
+    <h2>SLIP GAJI KARYAWAN</h2>
+    <p>Periode: <%= bulan %> &nbsp;|&nbsp; Dicetak: <%= new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}) %></p>
+  </div>
+
+  <!-- Informasi Karyawan -->
+  <div class="info-grid">
+    <div><span class="label">NIK</span><br><span class="value"><%= karyawan.nik %></span></div>
+    <div><span class="label">Nama</span><br><span class="value"><%= karyawan.nama %></span></div>
+    <div><span class="label">Divisi</span><br><span class="value"><%= karyawan.nama_divisi || '-' %></span></div>
+    <div><span class="label">Posisi</span><br><span class="value"><%= karyawan.posisi %></span></div>
+    <div><span class="label">Status Pajak</span><br><span class="value"><%= payroll.statusPajak %></span></div>
+    <div><span class="label">Total Hari Hadir</span><br><span class="value"><%= payroll.totalHadir %> hari</span></div>
+  </div>
+
+  <!-- ===== PENGHASILAN ===== -->
+  <div class="section-title">A. Penghasilan (Pendapatan Kotor)</div>
+  <table>
+    <thead><tr><th>Komponen</th><th>Keterangan</th><th class="text-right">Jumlah</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Gaji Pokok</td>
+        <td>Tetap per bulan</td>
+        <td class="text-right">Rp <%= Number(payroll.gajiPokok).toLocaleString('id-ID') %></td>
+      </tr>
+      <tr>
+        <td>Tunjangan Makan</td>
+        <td>Rp <%= Number(karyawan.uang_makan).toLocaleString('id-ID') %> × <%= payroll.totalHadir %> hari hadir</td>
+        <td class="text-right">Rp <%= Number(payroll.tunjMakan).toLocaleString('id-ID') %></td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr class="subtotal">
+        <td colspan="2">Total Penghasilan Bruto</td>
+        <td class="text-right">Rp <%= Number(payroll.totalBruto).toLocaleString('id-ID') %></td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <!-- ===== POTONGAN ===== -->
+  <div class="section-title">B. Potongan Karyawan</div>
+  <table>
+    <thead><tr><th>Komponen</th><th>Tarif & Dasar Hitung</th><th class="text-right">Jumlah Dipotong</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>BPJS Kesehatan</td>
+        <td>1% × Rp <%= Number(payroll.gajiPokok).toLocaleString('id-ID') %> (gaji pokok)</td>
+        <td class="text-right">Rp <%= Number(payroll.bpjsKesKaryawan).toLocaleString('id-ID') %></td>
+      </tr>
+      <tr>
+        <td>JHT (Jaminan Hari Tua)</td>
+        <td>2% × Rp <%= Number(payroll.gajiPokok).toLocaleString('id-ID') %></td>
+        <td class="text-right">Rp <%= Number(payroll.jhtKaryawan).toLocaleString('id-ID') %></td>
+      </tr>
+      <tr>
+        <td>JP (Jaminan Pensiun)</td>
+        <td>1% × gaji pokok (maks Rp 9.559.600)</td>
+        <td class="text-right">Rp <%= Number(payroll.jpKaryawan).toLocaleString('id-ID') %></td>
+      </tr>
+      <tr>
+        <td>PPh 21</td>
+        <td>
+          PKP/thn = (Rp <%= Number(payroll.gajiPokok*12).toLocaleString('id-ID') %>) − PTKP
+          (Rp <%= Number(payroll.ptkpTahunan).toLocaleString('id-ID') %> / status <%= payroll.statusPajak %>)
+          → tarif progresif 5–30%
+        </td>
+        <td class="text-right">Rp <%= Number(payroll.pph21Bulanan).toLocaleString('id-ID') %></td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr class="subtotal">
+        <td colspan="2">Total Potongan</td>
+        <td class="text-right">Rp <%= Number(payroll.totalPotongan).toLocaleString('id-ID') %></td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <!-- ===== KONTRIBUSI PERUSAHAAN ===== -->
+  <div class="section-title">C. Kontribusi Perusahaan (Informasi)</div>
+  <table>
+    <thead><tr><th>Komponen</th><th>Tarif</th><th class="text-right">Jumlah</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>BPJS Kesehatan</td>
+        <td>4% × gaji pokok</td>
+        <td class="text-right">Rp <%= Number(payroll.bpjsKesPerusahaan).toLocaleString('id-ID') %></td>
+      </tr>
+      <tr>
+        <td>JHT Perusahaan</td>
+        <td>3.7% × gaji pokok</td>
+        <td class="text-right">Rp <%= Number(payroll.jhtPerusahaan).toLocaleString('id-ID') %></td>
+      </tr>
+      <tr>
+        <td>JP Perusahaan</td>
+        <td>2% × gaji pokok (maks Rp 9.559.600)</td>
+        <td class="text-right">Rp <%= Number(payroll.jpPerusahaan).toLocaleString('id-ID') %></td>
+      </tr>
+      <tr>
+        <td>JKK (Jaminan Kecelakaan Kerja)</td>
+        <td>0.24% × gaji pokok</td>
+        <td class="text-right">Rp <%= Number(payroll.jkkPerusahaan).toLocaleString('id-ID') %></td>
+      </tr>
+      <tr>
+        <td>JKM (Jaminan Kematian)</td>
+        <td>0.3% × gaji pokok</td>
+        <td class="text-right">Rp <%= Number(payroll.jkmPerusahaan).toLocaleString('id-ID') %></td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr class="subtotal">
+        <td colspan="2">Total Biaya Perusahaan</td>
+        <td class="text-right">Rp <%= Number(payroll.totalBiayaPerusahaan).toLocaleString('id-ID') %></td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <!-- ===== GAJI BERSIH ===== -->
+  <table>
+    <tfoot>
+      <tr class="grand-total">
+        <td colspan="2">💰 TAKE HOME PAY (Gaji Bersih)</td>
+        <td class="text-right">Rp <%= Number(payroll.gajiBersih).toLocaleString('id-ID') %></td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <div class="tarif-note">
+    * Tarif BPJS sesuai Perpres No. 64/2020 dan PP No. 44/2015. Tarif PPh 21 sesuai UU HPP No. 7/2021.
+    PTKP: TK=Tidak Kawin, K=Kawin. Angka = jumlah tanggungan.
+    Slip ini digenerate otomatis oleh Sistem ERP Absensi.
+  </div>
+
+  <!-- Tanda Tangan -->
+  <div class="slip-footer">
+    <div class="ttd-box">
+      <div class="ttd-space"></div>
+      <div class="ttd-label">Karyawan<br><strong><%= karyawan.nama %></strong></div>
+    </div>
+    <div class="ttd-box">
+      <div class="ttd-space"></div>
+      <div class="ttd-label">HRD / Admin<br><strong>&nbsp;</strong></div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

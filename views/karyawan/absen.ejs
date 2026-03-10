@@ -1,0 +1,240 @@
+<%- include('../partials/header', { title: title, user: user }) %>
+
+<div class="container" style="max-width: 520px;">
+  <h4 class="mb-4 text-center"><i class="bi bi-fingerprint"></i> Absensi Harian</h4>
+
+  <!-- Notifikasi sukses / error -->
+  <% if (typeof query !== 'undefined' && query) { %>
+    <% if (query.success) { %>
+      <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle-fill"></i> <%= query.success %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    <% } %>
+    <% if (query.error) { %>
+      <div class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle-fill"></i> <%= query.error %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    <% } %>
+  <% } %>
+
+  <!-- Kartu info tanggal & status -->
+  <div class="card shadow-sm mb-3">
+    <div class="card-body text-center py-3">
+      <div class="text-muted small">Tanggal Hari Ini</div>
+      <div class="fw-bold fs-5"><%= today %></div>
+      <div class="text-muted small mt-1">Batas jam masuk: <strong><%= jamMasuk %></strong></div>
+    </div>
+  </div>
+
+  <!-- Kartu status absensi hari ini -->
+  <% if (absensiHariIni) { %>
+    <div class="alert alert-<%= absensiHariIni.jam_keluar ? 'secondary' : 'info' %> text-center">
+      <% if (!absensiHariIni.jam_keluar) { %>
+        <i class="bi bi-door-open fs-4"></i>
+        <div class="fw-bold mt-1">Sudah Clock-In pukul <%= absensiHariIni.jam_masuk %></div>
+        <div class="small">Status: <span class="badge bg-<%= absensiHariIni.status === 'terlambat' ? 'warning text-dark' : 'success' %>"><%= absensiHariIni.status %></span></div>
+      <% } else { %>
+        <i class="bi bi-check-circle fs-4"></i>
+        <div class="fw-bold mt-1">Absensi Selesai!</div>
+        <div class="small">Masuk: <%= absensiHariIni.jam_masuk %> &nbsp;|&nbsp; Keluar: <%= absensiHariIni.jam_keluar %></div>
+      <% } %>
+    </div>
+  <% } %>
+
+  <!-- Area Kamera Selfie -->
+  <div class="card shadow-sm mb-3">
+    <div class="card-header bg-white fw-semibold">
+      <i class="bi bi-camera"></i> Foto Selfie
+    </div>
+    <div class="card-body text-center">
+
+      <!-- Preview video dari kamera -->
+      <video id="video" autoplay playsinline
+        class="rounded mb-2 w-100" style="max-height: 280px; background:#000; display:none;"></video>
+
+      <!-- Tampilkan foto hasil capture -->
+      <canvas id="canvas" class="rounded mb-2 w-100" style="max-height: 280px; display:none;"></canvas>
+
+      <!-- Placeholder sebelum kamera aktif -->
+      <div id="placeholder" class="bg-light rounded d-flex align-items-center justify-content-center mb-2"
+        style="height: 200px;">
+        <div class="text-muted text-center">
+          <i class="bi bi-camera-video fs-1"></i>
+          <p class="mt-2 mb-0 small">Klik tombol di bawah untuk mengaktifkan kamera</p>
+        </div>
+      </div>
+
+      <!-- Input tersembunyi: menyimpan foto dalam format Base64 untuk dikirim ke server -->
+      <input type="hidden" id="fotoBase64" name="foto_base64">
+
+      <div class="d-flex gap-2 justify-content-center">
+        <button type="button" id="btnAktifkanKamera" class="btn btn-outline-secondary">
+          <i class="bi bi-camera-video"></i> Aktifkan Kamera
+        </button>
+        <button type="button" id="btnAmbilFoto" class="btn btn-outline-primary" style="display:none;">
+          <i class="bi bi-camera"></i> Ambil Foto
+        </button>
+        <button type="button" id="btnUlang" class="btn btn-outline-warning" style="display:none;">
+          <i class="bi bi-arrow-counterclockwise"></i> Ulang
+        </button>
+      </div>
+
+      <div id="statusFoto" class="mt-2 small text-muted"></div>
+    </div>
+  </div>
+
+  <!-- Tombol Clock-In / Clock-Out -->
+  <div class="row g-2">
+
+    <% if (!absensiHariIni) { %>
+      <!-- Belum absen sama sekali: tampilkan Clock-In -->
+      <div class="col-12">
+        <form action="/karyawan/clock-in" method="post" enctype="multipart/form-data" id="formClockIn">
+          <input type="hidden" name="foto_base64" id="fotoClockIn">
+          <button type="submit" class="btn btn-success btn-lg w-100" id="btnClockIn" disabled>
+            <i class="bi bi-box-arrow-in-right"></i> Clock-In Sekarang
+          </button>
+          <div class="form-text text-center mt-1">Ambil foto selfie terlebih dahulu</div>
+        </form>
+      </div>
+
+    <% } else if (!absensiHariIni.jam_keluar) { %>
+      <!-- Sudah Clock-In tapi belum Clock-Out -->
+      <div class="col-12">
+        <form action="/karyawan/clock-out" method="post" enctype="multipart/form-data" id="formClockOut">
+          <input type="hidden" name="foto_base64" id="fotoClockOut">
+          <button type="submit" class="btn btn-danger btn-lg w-100" id="btnClockOut" disabled>
+            <i class="bi bi-box-arrow-left"></i> Clock-Out Sekarang
+          </button>
+          <div class="form-text text-center mt-1">Ambil foto selfie terlebih dahulu</div>
+        </form>
+      </div>
+
+    <% } else { %>
+      <!-- Sudah Clock-In dan Clock-Out -->
+      <div class="col-12">
+        <a href="/karyawan/riwayat" class="btn btn-outline-primary btn-lg w-100">
+          <i class="bi bi-clock-history"></i> Lihat Riwayat Absensi
+        </a>
+      </div>
+    <% } %>
+
+  </div>
+</div>
+
+<script>
+// ============================================================
+// JAVASCRIPT: Logika kamera selfie menggunakan WebRTC API
+// WebRTC adalah fitur bawaan browser (tidak perlu install apa-apa)
+// ============================================================
+
+const video          = document.getElementById('video');
+const canvas         = document.getElementById('canvas');
+const placeholder    = document.getElementById('placeholder');
+const btnAktifkan    = document.getElementById('btnAktifkanKamera');
+const btnAmbil       = document.getElementById('btnAmbilFoto');
+const btnUlang       = document.getElementById('btnUlang');
+const statusFoto     = document.getElementById('statusFoto');
+
+// Tombol aksi (salah satu dari dua form yang aktif)
+const btnClockIn  = document.getElementById('btnClockIn');
+const btnClockOut = document.getElementById('btnClockOut');
+const fotoClockIn  = document.getElementById('fotoClockIn');
+const fotoClockOut = document.getElementById('fotoClockOut');
+
+let stream = null; // Menyimpan referensi ke stream kamera
+
+// -- Aktifkan Kamera --
+btnAktifkan.addEventListener('click', async () => {
+  try {
+    // Minta izin akses kamera ke browser
+    // facingMode: 'user' = kamera depan (selfie)
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+
+    video.srcObject = stream;
+    video.style.display    = 'block';
+    placeholder.style.display = 'none';
+    btnAktifkan.style.display = 'none';
+    btnAmbil.style.display = 'inline-block';
+    statusFoto.textContent = 'Kamera aktif. Siap ambil foto!';
+  } catch (err) {
+    statusFoto.textContent = '⚠️ Gagal mengakses kamera. Pastikan izin kamera sudah diberikan.';
+    console.error('Kamera error:', err);
+  }
+});
+
+// -- Ambil Foto (Capture) --
+btnAmbil.addEventListener('click', () => {
+  // Salin frame video saat ini ke canvas
+  canvas.width  = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+
+  // Tampilkan canvas (hasil foto), sembunyikan video
+  canvas.style.display = 'block';
+  video.style.display  = 'none';
+  btnAmbil.style.display = 'none';
+  btnUlang.style.display = 'inline-block';
+
+  // Konversi gambar canvas ke format Base64 (string teks yang mewakili gambar)
+  const fotoData = canvas.toDataURL('image/jpeg', 0.8);
+
+  // Masukkan data foto ke form yang aktif
+  if (fotoClockIn)  fotoClockIn.value  = fotoData;
+  if (fotoClockOut) fotoClockOut.value = fotoData;
+
+  // Aktifkan tombol Clock-In / Clock-Out
+  if (btnClockIn)  { btnClockIn.disabled  = false; }
+  if (btnClockOut) { btnClockOut.disabled = false; }
+
+  // Hentikan stream kamera (matikan lampu kamera)
+  if (stream) stream.getTracks().forEach(t => t.stop());
+
+  statusFoto.innerHTML = '<span class="text-success"><i class="bi bi-check-circle"></i> Foto berhasil diambil!</span>';
+});
+
+// -- Ulang Foto --
+btnUlang.addEventListener('click', async () => {
+  canvas.style.display   = 'none';
+  btnUlang.style.display = 'none';
+  if (btnClockIn)  btnClockIn.disabled  = true;
+  if (btnClockOut) btnClockOut.disabled = true;
+  if (fotoClockIn)  fotoClockIn.value  = '';
+  if (fotoClockOut) fotoClockOut.value = '';
+  statusFoto.textContent = '';
+
+  // Aktifkan kamera lagi
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+    video.srcObject = stream;
+    video.style.display  = 'block';
+    btnAmbil.style.display = 'inline-block';
+    statusFoto.textContent = 'Kamera aktif. Siap ambil foto ulang!';
+  } catch (err) {
+    statusFoto.textContent = '⚠️ Gagal mengakses kamera.';
+  }
+});
+
+// -- Tampilkan notifikasi dari query parameter --
+const params = new URLSearchParams(window.location.search);
+const successMsg = params.get('success');
+const errorMsg   = params.get('error');
+if (successMsg) {
+  const div = document.createElement('div');
+  div.className = 'alert alert-success alert-dismissible fade show';
+  div.innerHTML = '<i class="bi bi-check-circle-fill"></i> ' + successMsg +
+    '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>';
+  document.querySelector('.container').prepend(div);
+}
+if (errorMsg) {
+  const div = document.createElement('div');
+  div.className = 'alert alert-danger alert-dismissible fade show';
+  div.innerHTML = '<i class="bi bi-exclamation-triangle-fill"></i> ' + errorMsg +
+    '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>';
+  document.querySelector('.container').prepend(div);
+}
+</script>
+
+<%- include('../partials/footer') %>

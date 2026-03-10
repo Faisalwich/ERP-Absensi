@@ -1,0 +1,112 @@
+<%- include('../partials/header', { title: title, user: user }) %>
+
+<div class="container" style="max-width:700px;">
+  <h4 class="mb-4"><i class="bi bi-gear"></i> Pengaturan Sistem</h4>
+
+  <% if (success) { %>
+    <div class="alert alert-success alert-dismissible fade show">
+      <i class="bi bi-check-circle-fill"></i> <%= success %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  <% } %>
+  <% if (error) { %>
+    <div class="alert alert-danger alert-dismissible fade show">
+      <i class="bi bi-exclamation-triangle-fill"></i> <%= error %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  <% } %>
+
+  <!-- Pengaturan Jam Kerja -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-header bg-primary text-white">
+      <h6 class="mb-0"><i class="bi bi-clock"></i> Jam Kerja</h6>
+    </div>
+    <div class="card-body">
+      <form action="/admin/pengaturan" method="post">
+        <% var jamMasuk  = pengaturan.find(function(p){ return p.kunci==='jam_masuk' }) %>
+        <% var jamPulang = pengaturan.find(function(p){ return p.kunci==='jam_pulang' }) %>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Batas Jam Masuk</label>
+            <input type="time" class="form-control" name="jam_masuk" value="<%= jamMasuk ? jamMasuk.nilai : '08:00' %>">
+            <div class="form-text">Lewat dari jam ini → status <strong>Terlambat</strong>.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Jam Pulang Normal</label>
+            <input type="time" class="form-control" name="jam_pulang" value="<%= jamPulang ? jamPulang.nilai : '17:00' %>">
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Simpan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Manajemen Divisi -->
+  <div class="card shadow-sm">
+    <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+      <h6 class="mb-0"><i class="bi bi-diagram-3"></i> Manajemen Divisi & Prefix NIK</h6>
+      <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#modalTambahDivisi">
+        <i class="bi bi-plus-circle"></i> Tambah
+      </button>
+    </div>
+    <div class="card-body p-0">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr><th>Nama Divisi</th><th>Prefix NIK</th><th>Keterangan</th><th>Aksi</th></tr>
+        </thead>
+        <tbody>
+          <% daftarDivisi.forEach(function(d) { %>
+            <tr>
+              <td class="fw-semibold"><%= d.nama %></td>
+              <td><code class="text-primary fw-bold"><%= d.prefix_nik %>001, <%= d.prefix_nik %>002...</code></td>
+              <td class="text-muted small"><%= d.keterangan || '-' %></td>
+              <td>
+                <form action="/admin/pengaturan/divisi/hapus/<%= d.id %>" method="post" class="d-inline"
+                  onsubmit="return confirm('Hapus divisi <%= d.nama %>?')">
+                  <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Tambah Divisi -->
+<div class="modal fade" id="modalTambahDivisi" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-info text-white">
+        <h5 class="modal-title"><i class="bi bi-diagram-3"></i> Tambah Divisi Baru</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form action="/admin/pengaturan/divisi/tambah" method="post">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Nama Divisi <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="nama" placeholder="Contoh: Legal" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Prefix NIK <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="prefix_nik" placeholder="Contoh: LGL (maks 5 huruf)" maxlength="5" required>
+            <div class="form-text">Hanya huruf, otomatis jadi huruf besar. NIK akan jadi: <strong>LGL001, LGL002...</strong></div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Keterangan</label>
+            <input type="text" class="form-control" name="keterangan" placeholder="Opsional">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-info text-white"><i class="bi bi-save"></i> Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

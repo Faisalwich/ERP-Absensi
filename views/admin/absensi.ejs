@@ -1,0 +1,167 @@
+<%- include('../partials/header', { title: title, user: user }) %>
+
+<div class="container-fluid">
+  <h4 class="mb-4"><i class="bi bi-calendar-check"></i> Monitoring Absensi</h4>
+
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <form action="/admin/absensi" method="get" class="row g-2 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">Pilih Tanggal</label>
+          <input type="date" class="form-control" name="tanggal" value="<%= tanggal %>">
+        </div>
+        <div class="col-auto">
+          <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Tampilkan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-header bg-white">
+      <h6 class="mb-0">Data Absensi: <%= tanggal %></h6>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>NIK</th><th>Nama</th><th>Jam Masuk</th><th>Jam Keluar</th>
+              <th>Foto</th><th>Status</th><th>Keterangan</th><th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (dataAbsensi.length === 0) { %>
+              <tr><td colspan="8" class="text-center text-muted py-4">
+                <i class="bi bi-inbox fs-3"></i><p class="mt-1 mb-0">Tidak ada data.</p>
+              </td></tr>
+            <% } %>
+            <% const warna = {hadir:'success',terlambat:'warning',izin:'info',sakit:'secondary',alpa:'danger'} %>
+            <% dataAbsensi.forEach(function(a) { %>
+              <tr>
+                <td><span class="badge bg-secondary"><%= a.nik %></span></td>
+                <td>
+                  <div class="fw-semibold"><%= a.nama %></div>
+                  <div class="text-muted small"><%= a.posisi %></div>
+                </td>
+                <td>
+                  <%= a.jam_masuk || '-' %>
+                  <% if (a.dikoreksi_admin) { %><i class="bi bi-pencil-fill text-warning ms-1" title="Dikoreksi admin"></i><% } %>
+                </td>
+                <td><%= a.jam_keluar || '-' %></td>
+                <td>
+                  <!-- Foto selfie: klik untuk lihat besar -->
+                  <% if (a.foto_masuk) { %>
+                    <img src="/uploads/<%= a.foto_masuk %>" class="foto-thumbnail"
+                      onclick="lihatFoto('/uploads/<%= a.foto_masuk %>','Foto Masuk - <%= a.nama %>')"
+                      title="Klik untuk perbesar">
+                  <% } else { %>
+                    <span class="text-muted small">-</span>
+                  <% } %>
+                  <% if (a.foto_keluar) { %>
+                    <img src="/uploads/<%= a.foto_keluar %>" class="foto-thumbnail ms-1"
+                      onclick="lihatFoto('/uploads/<%= a.foto_keluar %>','Foto Keluar - <%= a.nama %>')"
+                      title="Klik untuk perbesar">
+                  <% } %>
+                </td>
+                <td><span class="badge bg-<%= warna[a.status]||'secondary' %>"><%= a.status %></span></td>
+                <td class="text-muted small"><%= a.keterangan || '-' %></td>
+                <td>
+                  <button class="btn btn-sm btn-outline-warning"
+                    data-bs-toggle="modal" data-bs-target="#modalKoreksi"
+                    data-id="<%= a.id %>"
+                    data-jam-masuk="<%= a.jam_masuk||'' %>"
+                    data-jam-keluar="<%= a.jam_keluar||'' %>"
+                    data-status="<%= a.status %>"
+                    data-keterangan="<%= a.keterangan||'' %>">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Koreksi -->
+<div class="modal fade" id="modalKoreksi" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-warning">
+        <h5 class="modal-title"><i class="bi bi-pencil-square"></i> Koreksi Manual</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="formKoreksi" method="post">
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label fw-semibold">Jam Masuk</label>
+              <input type="time" class="form-control" name="jam_masuk" id="inputJamMasuk">
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold">Jam Keluar</label>
+              <input type="time" class="form-control" name="jam_keluar" id="inputJamKeluar">
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Status</label>
+              <select class="form-select" name="status" id="inputStatus">
+                <option value="hadir">Hadir</option>
+                <option value="terlambat">Terlambat</option>
+                <option value="izin">Izin</option>
+                <option value="sakit">Sakit</option>
+                <option value="alpa">Alpa</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Keterangan</label>
+              <textarea class="form-control" name="keterangan" id="inputKeterangan" rows="2"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-warning"><i class="bi bi-save"></i> Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Lihat Foto Selfie -->
+<div class="modal fade" id="modalFoto" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="judulModalFoto"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center p-2">
+        <img id="gambarModalFoto" src="" class="img-fluid rounded" style="max-height:70vh;">
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Isi data ke modal koreksi saat tombol diklik
+document.getElementById('modalKoreksi').addEventListener('show.bs.modal', function(e) {
+  const btn = e.relatedTarget;
+  document.getElementById('formKoreksi').action = '/admin/absensi/koreksi/' + btn.dataset.id + '?tanggal=<%= tanggal %>';
+  document.getElementById('inputJamMasuk').value   = btn.dataset.jamMasuk;
+  document.getElementById('inputJamKeluar').value  = btn.dataset.jamKeluar;
+  document.getElementById('inputStatus').value     = btn.dataset.status;
+  document.getElementById('inputKeterangan').value = btn.dataset.keterangan;
+});
+
+// Fungsi untuk tampilkan foto selfie dalam modal besar
+function lihatFoto(src, judul) {
+  document.getElementById('gambarModalFoto').src = src;
+  document.getElementById('judulModalFoto').textContent = judul;
+  new bootstrap.Modal(document.getElementById('modalFoto')).show();
+}
+</script>
+
+<%- include('../partials/footer') %>

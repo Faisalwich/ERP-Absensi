@@ -1,0 +1,80 @@
+<%- include('../partials/header', { title: title, user: user }) %>
+
+<div class="container-fluid">
+  <h4 class="mb-4"><i class="bi bi-file-earmark-bar-graph"></i> Laporan Bulanan</h4>
+
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <form action="/admin/laporan" method="get" class="row g-2 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">Pilih Bulan</label>
+          <input type="month" class="form-control" name="bulan" value="<%= bulan %>">
+        </div>
+        <div class="col-auto">
+          <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Tampilkan</button>
+        </div>
+        <div class="col-auto">
+          <a href="/admin/laporan/cetak?bulan=<%= bulan %>" target="_blank" class="btn btn-success">
+            <i class="bi bi-printer"></i> Cetak Semua
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 small">
+          <thead class="table-light">
+            <tr>
+              <th>NIK</th><th>Nama</th><th>Divisi</th>
+              <th class="text-center">Hadir</th><th class="text-center">Terlambat</th>
+              <th class="text-center">Izin</th><th class="text-center">Sakit</th><th class="text-center">Alpa</th>
+              <th>Gaji Bruto</th><th>Potongan</th><th>Gaji Bersih</th><th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (laporan.length === 0) { %>
+              <tr><td colspan="12" class="text-center text-muted py-4">Tidak ada data.</td></tr>
+            <% } %>
+            <% var grandTotal = 0 %>
+            <% laporan.forEach(function(k) { %>
+              <% grandTotal += k.gajiBersih %>
+              <tr>
+                <td><code class="text-primary"><%= k.nik %></code></td>
+                <td class="fw-semibold"><%= k.nama %></td>
+                <td><span class="badge bg-info text-dark"><%= k.nama_divisi || '-' %></span></td>
+                <td class="text-center"><span class="badge bg-success"><%= k.totalHadir %></span></td>
+                <td class="text-center"><span class="badge bg-warning text-dark"><%= k.totalTerlambat %></span></td>
+                <td class="text-center"><span class="badge bg-info"><%= k.totalIzin %></span></td>
+                <td class="text-center"><span class="badge bg-secondary"><%= k.totalSakit %></span></td>
+                <td class="text-center"><span class="badge bg-danger"><%= k.totalAlpa %></span></td>
+                <td>Rp <%= Number(k.totalBruto).toLocaleString('id-ID') %></td>
+                <td class="text-danger">-Rp <%= Number(k.totalPotongan).toLocaleString('id-ID') %></td>
+                <td class="fw-bold text-success">Rp <%= Number(k.gajiBersih).toLocaleString('id-ID') %></td>
+                <td>
+                  <a href="/admin/slip-gaji/<%= k.id %>?bulan=<%= bulan %>" target="_blank"
+                    class="btn btn-sm btn-outline-primary" title="Cetak Slip Gaji">
+                    <i class="bi bi-receipt"></i>
+                  </a>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+          <% if (laporan.length > 0) { %>
+            <tfoot class="table-light">
+              <tr>
+                <td colspan="10" class="fw-bold text-end">Grand Total Gaji Bersih:</td>
+                <td class="fw-bold text-success">Rp <%= Number(grandTotal).toLocaleString('id-ID') %></td>
+                <td></td>
+              </tr>
+            </tfoot>
+          <% } %>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
